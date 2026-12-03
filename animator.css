@@ -479,27 +479,263 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   from { opacity: 0; transform: translateY(-6px); }
 }
 
+/* ── Wall Mode ──────────────────────────────────────────────────────────── */
+
+/* The camera picture with the drawing over it, covering the whole window. The
+   page's <dialog> lives in the browser's top layer, so the command palette
+   still opens above this. */
+.wall {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  background: #05050c;
+}
+/* It takes the focus only so that Escape can close it, so it shows no ring. */
+.wall:focus-visible { outline: none; }
+
+.wall-video, .wall-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wall-video { object-fit: cover; }
+/* Mirror Mode shows the webcam the way a mirror would. Only the picture is
+   flipped: the drawing over it is not. */
+.wall.is-mirror .wall-video { transform: scaleX(-1); }
+/* The drawing is dragged here, so the browser's own touch gestures are off. */
+.wall-canvas { touch-action: none; cursor: grab; }
+.wall-canvas:active { cursor: grabbing; }
+
+/* A bar along the top and one along the bottom, dark enough to read over
+   whatever the camera sees. */
+.wall-bar, .wall-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 10px 14px;
+  background: rgba(10, 10, 20, 0.8);
+}
+.wall-bar { top: 0; border-bottom: 1px solid #3a3a5e; }
+.wall-controls { bottom: 0; border-top: 1px solid #3a3a5e; }
+/* Clear of the notch and the home bar whichever way the phone is held. */
+.wall-bar, .wall-controls {
+  padding-left: calc(14px + env(safe-area-inset-left, 0px));
+  padding-right: calc(14px + env(safe-area-inset-right, 0px));
+}
+.wall-bar { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+.wall-controls { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.app {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+.wall-status {
+  flex: 1;
+  min-width: 0;
+  min-height: 1.4em;
+  color: #e8d8b0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* This reading is only ever a number up to 100. */
+.wall-controls .slider-reading { min-width: 3ch; }
+
+/* The hand-tracking download, on a line of its own under the status. */
+.wall-loading { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; }
+.wall-progress { flex: 1; min-width: 0; height: 8px; accent-color: #ffcb6b; }
+.wall-percent {
+  min-width: 4ch;
+  text-align: right;
+  color: #e8d8b0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+
+/* Why there is no camera picture, in the middle of the screen. */
+.wall-problem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, calc(100% - 32px));
+  padding: 18px 20px;
+  background: #1f1018;
+  border: 1px solid #a04a5a;
+  border-left-width: 4px;
+  border-radius: 6px;
+}
+.wall-problem-title {
+  color: #ffb4a8;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.wall-problem-text { color: #f0dcd4; font-size: 13px; line-height: 1.5; }
+
+/* Pin, Debug and Done, kept together at the bar's far end. */
+.wall-actions { display: flex; gap: 6px; }
+
+/* The debug overlay: what the camera and the sensors report, under the top
+   bar. It scrolls inside its own box and lets the drawing show through. */
+.wall-debug {
+  position: absolute;
+  top: 64px;
+  left: 8px;
+  right: 8px;
+  max-width: 560px;
+  max-height: 46%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(10, 10, 20, 0.82);
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+}
+.wall-readout {
+  color: #e8d8b0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.wall-debug .slider { flex: none; }
+.wall-debug .slider-reading { min-width: 5ch; }
+
+/* The offer a Wall Mode link lands on, at the foot of the window where a
+   thumb reaches it. */
+.wall-invite {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(440px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #1a1a3e;
+  border: 1px solid #8a8aca;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+.wall-invite-text { color: #e8d8b0; font-size: 14px; line-height: 1.45; }
+.wall-invite-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Send to phone: the QR code, on white with the quiet margin scanners need. */
+/* A long drawing makes a dense code, so the dialog widens to keep each
+   module a few pixels across for the phone's camera. */
+.dialog:has(.qr) { width: min(680px, calc(100vw - 32px)); }
+.qr {
+  align-self: center;
+  width: min(100%, 70vh);
+  height: auto;
+  background: #fff;
+  border-radius: 6px;
+}
+.qr-note { color: #b8a888; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* ── Tabs (phone-sized windows only) ────────────────────────────────────── */
+
+.tabs { display: none; }
+.tab {
+  flex: 1;
+  min-height: 48px;
+  background: #12121f;
+  color: #b8a888;
+  border: none;
+  border-top: 2px solid transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+}
+.tab[aria-pressed="true"] {
+  background: #1a1a3e;
+  color: #e8d8b0;
+  border-top-color: #ffcb6b;
+}
+.tab:focus-visible { outline-offset: -3px; }
+.tab.has-problem { color: #ff9c8a; }
+
 /* ── Narrow and short windows ───────────────────────────────────────────── */
 
-/* Too narrow for two columns: the stage goes on top and the code beneath. */
+/* Too narrow for two columns, which is every phone held upright: the page
+   becomes two tabs, Draw and Code, with the tab bar along the bottom. The
+   half that isn't showing is hidden, not removed, so the editor keeps its
+   text and the canvas keeps its clock. Controls grow to a size a thumb can
+   hit, and the edges keep clear of the notch and the home bar. */
 @media (max-width: 760px) {
-  .app { flex-direction: column-reverse; }
-  .code-col {
+  .app { flex-direction: column; height: 100dvh; }
+  .tabs {
+    display: flex;
+    flex: none;
+    order: 3;
+    border-top: 1px solid #3a3a5e;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    background: #12121f;
+  }
+  .stage { flex: 1 1 0; min-height: 0; }
+  .code-col, .app.code-hidden .code-col {
+    display: flex;
+    flex: 1 1 0;
     width: 100%;
     min-width: 0;
     max-width: none;
-    height: 44%;
+    min-height: 0;
     border-right: none;
-    border-top: 1px solid #3a3a5e;
   }
+  .app:not(.tab-code) .code-col { display: none; }
+  .app.tab-code .stage { display: none; }
+  /* The tabs do the job of the buttons that hide and show the code. */
+  .code-header .icon-btn, .toolbar > .icon-btn { display: none; }
+
+  .toolbar, .code-header {
+    padding-top: calc(9px + env(safe-area-inset-top, 0px));
+    padding-left: calc(12px + env(safe-area-inset-left, 0px));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+  }
+  .controls {
+    padding-left: calc(12px + env(safe-area-inset-left, 0px));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+  }
+  .btn, .icon-btn { min-height: 44px; padding: 10px 14px; font-size: 14px; }
+  .select, .text-field { min-height: 44px; font-size: 16px; }
   .select { max-width: 100%; }
-  /* The code column is short here, so the reference takes less of it, scrolls
-     inside whatever it is given, and always leaves the editor some room. */
-  .code-editor-wrap { min-height: 72px; }
+  .slider-input { min-height: 44px; }
+  .toolbar-group { gap: 8px; }
+  .key { display: none; }
+  .save-state { margin-left: 0; }
   .code-hint { display: none; }
   .reference[open] { display: flex; flex-direction: column; min-height: 0; flex-shrink: 1; }
-  .reference-summary { flex: none; }
-  .reference-body { max-height: 14vh; min-height: 0; }
+  .reference-summary { flex: none; min-height: 44px; }
+  .reference-body { max-height: 30vh; min-height: 0; }
+
+  .wall-bar {
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    padding-left: calc(12px + env(safe-area-inset-left, 0px));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+  }
+  .wall-controls {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(12px + env(safe-area-inset-left, 0px));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+  }
+  /* The status gets a line of its own, with the buttons under it. */
+  .wall-status { flex: 1 1 100%; }
+  .wall-actions { margin-left: auto; }
+  .wall-debug { top: calc(140px + env(safe-area-inset-top, 0px)); }
+  /* The offer sits clear of the tab bar. */
+  .wall-invite { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Too short to spare the padding. */
