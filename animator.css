@@ -479,12 +479,12 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   from { opacity: 0; transform: translateY(-6px); }
 }
 
-/* ── Wall Mode ──────────────────────────────────────────────────────────── */
+/* ── The camera view ────────────────────────────────────────────────────── */
 
 /* The camera picture with the drawing over it, covering the whole window. The
    page's <dialog> lives in the browser's top layer, so the command palette
    still opens above this. */
-.wall {
+.camera {
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -492,25 +492,25 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   background: #05050c;
 }
 /* It takes the focus only so that Escape can close it, so it shows no ring. */
-.wall:focus-visible { outline: none; }
+.camera:focus-visible { outline: none; }
 
-.wall-video, .wall-canvas {
+.camera-video, .camera-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.wall-video { object-fit: cover; }
-/* Mirror Mode shows the webcam the way a mirror would. Only the picture is
+.camera-video { object-fit: cover; }
+/* The webcam is shown the way a mirror would show it. Only the picture is
    flipped: the drawing over it is not. */
-.wall.is-mirror .wall-video { transform: scaleX(-1); }
+.camera-video { transform: scaleX(-1); }
 /* The drawing is dragged here, so the browser's own touch gestures are off. */
-.wall-canvas { touch-action: none; cursor: grab; }
-.wall-canvas:active { cursor: grabbing; }
+.camera-canvas { touch-action: none; cursor: grab; }
+.camera-canvas:active { cursor: grabbing; }
 
 /* A bar along the top and one along the bottom, dark enough to read over
    whatever the camera sees. */
-.wall-bar, .wall-controls {
+.camera-bar, .camera-controls {
   position: absolute;
   left: 0;
   right: 0;
@@ -521,20 +521,20 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   padding: 10px 14px;
   background: rgba(10, 10, 20, 0.8);
 }
-.wall-bar { top: 0; border-bottom: 1px solid #3a3a5e; }
-.wall-controls { bottom: 0; border-top: 1px solid #3a3a5e; }
+.camera-bar { top: 0; border-bottom: 1px solid #3a3a5e; }
+.camera-controls { bottom: 0; border-top: 1px solid #3a3a5e; }
 /* Clear of the notch and the home bar whichever way the phone is held. */
-.wall-bar, .wall-controls {
+.camera-bar, .camera-controls {
   padding-left: calc(14px + env(safe-area-inset-left, 0px));
   padding-right: calc(14px + env(safe-area-inset-right, 0px));
 }
-.wall-bar { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
-.wall-controls { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.camera-bar { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+.camera-controls { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 .app {
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
-.wall-status {
+.camera-status {
   flex: 1;
   min-width: 0;
   min-height: 1.4em;
@@ -543,12 +543,12 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   line-height: 1.4;
 }
 /* This reading is only ever a number up to 100. */
-.wall-controls .slider-reading { min-width: 3ch; }
+.camera-controls .slider-reading { min-width: 3ch; }
 
 /* The hand-tracking download, on a line of its own under the status. */
-.wall-loading { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; }
-.wall-progress { flex: 1; min-width: 0; height: 8px; accent-color: #ffcb6b; }
-.wall-percent {
+.camera-loading { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; }
+.camera-progress { flex: 1; min-width: 0; height: 8px; accent-color: #ffcb6b; }
+.camera-percent {
   min-width: 4ch;
   text-align: right;
   color: #e8d8b0;
@@ -556,33 +556,36 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   font-size: 12px;
 }
 
-/* Why there is no camera picture, in the middle of the screen. */
-.wall-problem {
+/* Why there is no camera picture. It sits in a corner, clear of the drawing,
+   which is still there to be moved and turned with the mouse. */
+.camera-problem {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(520px, calc(100% - 32px));
-  padding: 18px 20px;
+  bottom: 84px;
+  left: 16px;
+  width: min(270px, calc(100% - 32px));
+  pointer-events: none;
+  padding: 12px 14px;
   background: #1f1018;
   border: 1px solid #a04a5a;
   border-left-width: 4px;
   border-radius: 6px;
 }
-.wall-problem-title {
+.camera-problem-title {
   color: #ffb4a8;
   font-family: 'Georgia', serif;
-  font-size: 16px;
-  margin-bottom: 8px;
+  font-size: 14px;
+  margin-bottom: 6px;
 }
-.wall-problem-text { color: #f0dcd4; font-size: 13px; line-height: 1.5; }
+.camera-problem-text { color: #f0dcd4; font-size: 12px; line-height: 1.45; }
+.camera-problem-text + .camera-problem-text { margin-top: 8px; }
+.camera-pick { display: flex; align-items: center; gap: 8px; }
 
-/* Pin, Debug and Done, kept together at the bar's far end. */
-.wall-actions { display: flex; gap: 6px; }
+/* Debug and Done, kept together at the bar's far end. */
+.camera-actions { display: flex; gap: 6px; }
 
-/* The debug overlay: what the camera and the sensors report, under the top
-   bar. It scrolls inside its own box and lets the drawing show through. */
-.wall-debug {
+/* The debug overlay: what the camera reports, under the top bar. It scrolls
+   inside its own box and lets the drawing show through. */
+.camera-debug {
   position: absolute;
   top: 64px;
   left: 8px;
@@ -598,7 +601,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border: 1px solid #3a3a5e;
   border-radius: 6px;
 }
-.wall-readout {
+.camera-readout {
   color: #e8d8b0;
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 11px;
@@ -606,42 +609,6 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   white-space: pre-wrap;
   word-break: break-word;
 }
-.wall-debug .slider { flex: none; }
-.wall-debug .slider-reading { min-width: 5ch; }
-
-/* The offer a Wall Mode link lands on, at the foot of the window where a
-   thumb reaches it. */
-.wall-invite {
-  position: fixed;
-  left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
-  z-index: 40;
-  width: min(440px, calc(100% - 24px));
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
-  background: #1a1a3e;
-  border: 1px solid #8a8aca;
-  border-radius: 8px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
-}
-.wall-invite-text { color: #e8d8b0; font-size: 14px; line-height: 1.45; }
-.wall-invite-actions { display: flex; justify-content: flex-end; gap: 8px; }
-
-/* Send to phone: the QR code, on white with the quiet margin scanners need. */
-/* A long drawing makes a dense code, so the dialog widens to keep each
-   module a few pixels across for the phone's camera. */
-.dialog:has(.qr) { width: min(680px, calc(100vw - 32px)); }
-.qr {
-  align-self: center;
-  width: min(100%, 70vh);
-  height: auto;
-  background: #fff;
-  border-radius: 6px;
-}
-.qr-note { color: #b8a888; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 
 /* ── Tabs (phone-sized windows only) ────────────────────────────────────── */
 
@@ -720,22 +687,20 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   .reference-summary { flex: none; min-height: 44px; }
   .reference-body { max-height: 30vh; min-height: 0; }
 
-  .wall-bar {
+  .camera-bar {
     padding-top: calc(10px + env(safe-area-inset-top, 0px));
     padding-left: calc(12px + env(safe-area-inset-left, 0px));
     padding-right: calc(12px + env(safe-area-inset-right, 0px));
   }
-  .wall-controls {
+  .camera-controls {
     padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     padding-left: calc(12px + env(safe-area-inset-left, 0px));
     padding-right: calc(12px + env(safe-area-inset-right, 0px));
   }
   /* The status gets a line of its own, with the buttons under it. */
-  .wall-status { flex: 1 1 100%; }
-  .wall-actions { margin-left: auto; }
-  .wall-debug { top: calc(140px + env(safe-area-inset-top, 0px)); }
-  /* The offer sits clear of the tab bar. */
-  .wall-invite { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .camera-status { flex: 1 1 100%; }
+  .camera-actions { margin-left: auto; }
+  .camera-debug { top: calc(140px + env(safe-area-inset-top, 0px)); }
 }
 
 /* Too short to spare the padding. */
